@@ -1,0 +1,2056 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FPAUS – Approximate Counting of Independent Sets</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surf: #161b22;
+      --surf2: #1f2937;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --cyan: #00d4ff;
+      --green: #3fb950;
+      --red: #f85149;
+      --yellow: #d29922;
+      --orange: #f0883e;
+      --purple: #bc8cff;
+      --mono: 'JetBrains Mono', monospace;
+      --body: 'Inter', sans-serif
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--body);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 14px 48px;
+      gap: 11px
+    }
+
+    h1 {
+      font-size: clamp(1rem, 3vw, 1.4rem);
+      font-weight: 700;
+      color: var(--cyan);
+      text-align: center
+    }
+
+    .subtitle {
+      font-size: .77rem;
+      color: var(--muted);
+      text-align: center;
+      max-width: 860px;
+      line-height: 1.6
+    }
+
+    .fbox {
+      background: var(--surf);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-family: var(--mono);
+      color: var(--yellow);
+      text-align: center;
+      width: 100%;
+      max-width: 980px;
+      font-size: .9rem
+    }
+
+    /* Mode tabs */
+    .mode-tabs {
+      display: flex;
+      width: 100%;
+      max-width: 980px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border)
+    }
+
+    .mode-tab {
+      flex: 1;
+      padding: 9px 8px;
+      text-align: center;
+      font-size: .8rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--surf2);
+      color: var(--muted);
+      border: none;
+      transition: .2s;
+      font-family: var(--body)
+    }
+
+    .mode-tab.active {
+      background: var(--cyan);
+      color: #000
+    }
+
+    .mode-tab:hover:not(.active) {
+      background: var(--border);
+      color: var(--text)
+    }
+
+    /* Chain stepper */
+    #chainBox {
+      width: 100%;
+      max-width: 980px;
+      background: var(--surf);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 15px
+    }
+
+    .chain-title {
+      font-size: .68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+      margin-bottom: 8px
+    }
+
+    .chain-steps {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px
+    }
+
+    .chain-step {
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: .73rem;
+      border: 1px solid var(--border);
+      background: var(--surf2);
+      color: var(--muted);
+      cursor: pointer;
+      transition: .18s;
+      white-space: nowrap
+    }
+
+    .chain-step.active {
+      background: color-mix(in srgb, var(--cyan) 22%, var(--surf2));
+      border-color: var(--cyan);
+      color: var(--cyan);
+      font-weight: 700
+    }
+
+    .chain-step.done {
+      background: color-mix(in srgb, var(--green) 16%, var(--surf2));
+      border-color: var(--green);
+      color: var(--green)
+    }
+
+    .chain-arrow {
+      color: var(--muted);
+      font-size: .78rem
+    }
+
+    .chain-formula {
+      margin-top: 9px;
+      font-family: var(--mono);
+      font-size: .76rem;
+      color: var(--muted);
+      line-height: 1.9
+    }
+
+    .cf-val {
+      color: var(--green);
+      font-weight: 700
+    }
+
+    .cf-est {
+      color: var(--yellow);
+      font-weight: 700
+    }
+
+    .cf-true {
+      color: var(--orange);
+      font-weight: 700
+    }
+
+    /* Total trials box */
+    .total-box {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap
+    }
+
+    .tcard {
+      flex: 1;
+      min-width: 130px;
+      background: var(--surf);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 13px;
+      text-align: center
+    }
+
+    .tl {
+      font-size: .6rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted)
+    }
+
+    .tv {
+      font-family: var(--mono);
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-top: 3px
+    }
+
+    /* Brute force */
+    #bfBox {
+      display: none;
+      width: 100%;
+      max-width: 980px;
+      background: var(--surf);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 17px
+    }
+
+    .bf-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      max-height: 100px;
+      overflow-y: auto;
+      margin-bottom: 7px
+    }
+
+    .bf-tag {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: .7rem;
+      background: var(--surf2);
+      border: 1px solid var(--green);
+      color: var(--green)
+    }
+
+    .bf-summary {
+      font-family: var(--mono);
+      font-size: .88rem;
+      color: var(--green);
+      font-weight: 700
+    }
+
+    /* mLive */
+    .mLive {
+      font-family: var(--mono);
+      font-size: .78rem;
+      text-align: center;
+      color: var(--yellow);
+      background: color-mix(in srgb, var(--yellow) 10%, var(--surf));
+      border: 1px solid var(--yellow);
+      border-radius: 10px;
+      padding: 7px 14px;
+      width: 100%;
+      max-width: 980px
+    }
+
+    /* Graph selector */
+    .graph-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      max-width: 980px;
+      flex-wrap: wrap;
+      background: var(--surf);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 13px
+    }
+
+    .graph-row label {
+      font-size: .78rem;
+      font-weight: 600;
+      color: var(--cyan);
+      white-space: nowrap
+    }
+
+    .styled-select {
+      background: var(--surf2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 28px 6px 10px;
+      font-size: .82rem;
+      cursor: pointer;
+      min-width: 155px;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238b949e' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      font-family: var(--body)
+    }
+
+    .styled-select:focus {
+      border-color: var(--cyan)
+    }
+
+    .styled-select option {
+      background: #1f2937;
+      color: var(--text)
+    }
+
+    .ni {
+      display: flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .ni label {
+      font-size: .74rem;
+      color: var(--muted)
+    }
+
+    .ni input {
+      width: 48px;
+      background: var(--surf2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      color: var(--text);
+      padding: 4px 6px;
+      font-family: var(--mono);
+      font-size: .78rem;
+      text-align: center
+    }
+
+    .ginfo {
+      font-size: .72rem;
+      color: var(--muted);
+      font-family: var(--mono)
+    }
+
+    #customRow {
+      display: none;
+      width: 100%;
+      max-width: 980px;
+      background: var(--surf);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap
+    }
+
+    /* Params */
+    .params {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-end;
+      width: 100%;
+      max-width: 980px
+    }
+
+    .pg {
+      display: flex;
+      flex-direction: column;
+      gap: 3px
+    }
+
+    .pg label {
+      font-size: .7rem;
+      color: var(--muted);
+      font-weight: 500
+    }
+
+    .pg input {
+      width: 85px;
+      background: var(--surf2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      color: var(--text);
+      padding: 5px 7px;
+      font-family: var(--mono);
+      font-size: .78rem
+    }
+
+    .pg input:focus {
+      outline: 2px solid var(--cyan);
+      border-color: transparent
+    }
+
+    .pg .hint {
+      font-size: .62rem;
+      color: var(--muted)
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 980px;
+      flex-wrap: wrap
+    }
+
+    .slider-row label {
+      font-size: .74rem;
+      color: var(--muted);
+      white-space: nowrap
+    }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      flex: 1;
+      min-width: 100px;
+      height: 5px;
+      border-radius: 3px;
+      background: var(--surf2);
+      outline: none;
+      cursor: pointer
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--cyan);
+      cursor: pointer
+    }
+
+    .slval {
+      font-family: var(--mono);
+      font-size: .78rem;
+      color: var(--cyan);
+      min-width: 44px;
+      text-align: right
+    }
+
+    /* 3-col grid: original | animated | IS panel */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 11px;
+      width: 100%;
+      max-width: 980px
+    }
+
+    @media(max-width:750px) {
+      .main-grid {
+        grid-template-columns: 1fr 1fr
+      }
+    }
+
+    @media(max-width:500px) {
+      .main-grid {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .panel {
+      background: var(--surf);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px
+    }
+
+    .pt {
+      font-size: .66rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+      margin-bottom: 7px
+    }
+
+    canvas {
+      width: 100%;
+      aspect-ratio: 1;
+      display: block;
+      border-radius: 7px
+    }
+
+    #curSample {
+      font-family: var(--mono);
+      font-size: .8rem;
+      font-weight: 700;
+      color: var(--purple);
+      text-align: center;
+      min-height: 20px;
+      margin-top: 5px
+    }
+
+    .is-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      max-height: 68px;
+      overflow-y: auto
+    }
+
+    .tag {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: .68rem;
+      background: var(--surf2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      transition: .16s
+    }
+
+    .tag.hl {
+      background: color-mix(in srgb, var(--green) 22%, var(--surf2));
+      border-color: var(--green);
+      color: var(--green);
+      transform: scale(1.08);
+      font-weight: 700
+    }
+
+    .tag.rej {
+      background: color-mix(in srgb, var(--red) 18%, var(--surf2));
+      border-color: var(--red);
+      color: var(--red)
+    }
+
+    .cbox {
+      margin-top: 7px;
+      padding: 8px;
+      border-radius: 8px;
+      background: var(--surf2);
+      border: 1px solid var(--border);
+      font-size: .75rem;
+      line-height: 1.85
+    }
+
+    .cl {
+      color: var(--muted)
+    }
+
+    .cv {
+      color: var(--cyan);
+      font-weight: 700;
+      font-family: var(--mono)
+    }
+
+    .gv {
+      color: var(--green);
+      font-weight: 700;
+      font-family: var(--mono)
+    }
+
+    .ov {
+      color: var(--orange);
+      font-weight: 700;
+      font-family: var(--mono)
+    }
+
+    .log {
+      height: 120px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      scroll-behavior: smooth
+    }
+
+    .entry {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 6px;
+      border-radius: 5px;
+      font-family: var(--mono);
+      font-size: .66rem;
+      background: var(--surf2);
+      opacity: 0;
+      transform: translateX(-4px);
+      animation: si .16s forwards
+    }
+
+    .entry.acc {
+      border-left: 3px solid var(--green)
+    }
+
+    .entry.rej {
+      border-left: 3px solid var(--red)
+    }
+
+    @keyframes si {
+      to {
+        opacity: 1;
+        transform: translateX(0)
+      }
+    }
+
+    .en {
+      color: var(--muted);
+      min-width: 28px
+    }
+
+    .es {
+      color: var(--cyan)
+    }
+
+    .er {
+      margin-left: auto;
+      font-weight: 700
+    }
+
+    .acc .er {
+      color: var(--green)
+    }
+
+    .rej .er {
+      color: var(--red)
+    }
+
+    .progress {
+      width: 100%;
+      max-width: 980px
+    }
+
+    .pl {
+      font-size: .68rem;
+      color: var(--muted);
+      margin-bottom: 3px
+    }
+
+    .pbg {
+      background: var(--surf2);
+      border-radius: 999px;
+      height: 6px;
+      overflow: hidden
+    }
+
+    .pf {
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--green));
+      width: 0%;
+      transition: width .12s
+    }
+
+    .controls {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      justify-content: center
+    }
+
+    button {
+      padding: 7px 15px;
+      border: none;
+      border-radius: 8px;
+      font-size: .82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: .16s;
+      font-family: var(--body)
+    }
+
+    .bp {
+      background: var(--cyan);
+      color: #000
+    }
+
+    .bp:hover:not(:disabled) {
+      background: #33ddff
+    }
+
+    .bpause {
+      background: var(--yellow);
+      color: #000
+    }
+
+    .bpause:hover:not(:disabled) {
+      filter: brightness(1.15)
+    }
+
+    .bstop {
+      background: var(--red);
+      color: #fff
+    }
+
+    .bstop:hover:not(:disabled) {
+      filter: brightness(1.1)
+    }
+
+    .bs {
+      background: var(--surf2);
+      color: var(--text);
+      border: 1px solid var(--border)
+    }
+
+    .bs:hover:not(:disabled) {
+      background: var(--border)
+    }
+
+    button:disabled {
+      opacity: .4;
+      cursor: not-allowed
+    }
+
+    .manual-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      justify-content: center
+    }
+
+    .manual-row span {
+      font-size: .7rem;
+      color: var(--muted)
+    }
+
+    #manualN {
+      width: 52px;
+      background: var(--surf2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      color: var(--text);
+      padding: 4px 6px;
+      font-family: var(--mono);
+      font-size: .76rem;
+      text-align: center
+    }
+
+    #banner {
+      display: none;
+      width: 100%;
+      max-width: 980px;
+      background: color-mix(in srgb, var(--green) 15%, var(--surf));
+      border: 1px solid var(--green);
+      border-radius: 10px;
+      padding: 11px 15px;
+      text-align: center;
+      color: var(--green);
+      font-size: .84rem;
+      font-weight: 600
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f6f9;
+      --surf: #ffffff;
+      --surf2: #e8ecf0;
+      --border: #d0d7de;
+      --text: #1a1f2e;
+      --muted: #57606a;
+      --cyan: #0969da;
+      --green: #1a7f37;
+      --red: #cf222e;
+      --yellow: #9a6700;
+      --orange: #bc4c00;
+      --purple: #6639ba;
+    }
+
+    [data-theme="light"] canvas {
+      background: #f0f4f8
+    }
+
+    [data-theme="light"] .mode-tab.active {
+      background: var(--cyan);
+      color: #fff
+    }
+
+    [data-theme="light"] .bp {
+      background: var(--cyan);
+      color: #fff
+    }
+
+    [data-theme="light"] .bp:hover:not(:disabled) {
+      background: #0860c8
+    }
+
+    [data-theme="light"] .bpause {
+      background: var(--yellow);
+      color: #fff
+    }
+
+    [data-theme="light"] .bstop {
+      background: var(--red);
+      color: #fff
+    }
+
+    [data-theme="light"] .chain-step.active {
+      background: color-mix(in srgb, var(--cyan) 15%, var(--surf));
+      border-color: var(--cyan);
+      color: var(--cyan)
+    }
+
+    [data-theme="light"] .chain-step.done {
+      background: color-mix(in srgb, var(--green) 12%, var(--surf));
+      border-color: var(--green);
+      color: var(--green)
+    }
+
+    [data-theme="light"] .tag.hl {
+      background: color-mix(in srgb, var(--green) 18%, var(--surf));
+      border-color: var(--green);
+      color: var(--green)
+    }
+
+    [data-theme="light"] .tag.rej {
+      background: color-mix(in srgb, var(--red) 15%, var(--surf));
+      border-color: var(--red);
+      color: var(--red)
+    }
+
+    [data-theme="light"] .bf-tag {
+      border-color: var(--green);
+      color: var(--green);
+      background: color-mix(in srgb, var(--green) 8%, var(--surf))
+    }
+
+    [data-theme="light"] .entry.acc {
+      background: color-mix(in srgb, var(--green) 8%, var(--surf2))
+    }
+
+    [data-theme="light"] .entry.rej {
+      background: color-mix(in srgb, var(--red) 8%, var(--surf2))
+    }
+
+    [data-theme="light"] .mLive {
+      background: color-mix(in srgb, var(--yellow) 10%, var(--surf))
+    }
+
+    [data-theme="light"] #banner {
+      background: color-mix(in srgb, var(--green) 12%, var(--surf))
+    }
+
+    [data-theme="light"] input[type=range]::-webkit-slider-thumb {
+      background: var(--cyan)
+    }
+
+    [data-theme="light"] #instructionsBox {
+      box-shadow: 0 1px 4px rgba(0, 0, 0, .08)
+    }
+  </style>
+</head>
+
+<body>
+
+  <div style="display:flex;align-items:center;justify-content:space-between;width:100%;max-width:980px">
+    <div></div>
+    <h1 id="mainTitle">⚙️ FPAUS — Approximate Counting of Independent Sets</h1>
+    <button id="themeBtn" onclick="toggleTheme()"
+      style="background:var(--surf2);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:6px 12px;font-size:.78rem;cursor:pointer;font-family:var(--body);white-space:nowrap">☀
+      Light</button>
+  </div>
+  <p class="subtitle" id="mainSubtitle">
+    Chain: <strong>G₀ (no edges) → G₁ → … → Gₘ = G</strong>, one edge added per step.<br>
+    Each step runs <strong>M trials</strong>. Total trials = <strong>M × m</strong>. Final count ≈ |Ω(G₀)| × r̃₁ × r̃₂ ×
+    … × r̃ₘ
+  </p>
+
+  <!-- MODE TABS -->
+  <div class="mode-tabs">
+    <button class="mode-tab active" id="tabBF" onclick="setMode('brute')">🔢 Brute Force (Bitmask)</button>
+    <button class="mode-tab" id="tabBT" onclick="setMode('backtrack')">🔍 Backtracking</button>
+    <button class="mode-tab" id="tabFP" onclick="setMode('fpaus')">⚡ FPAUS (Approximate)</button>
+  </div>
+
+
+  <!-- Instructions Panel -->
+  <div id="instructionsBox"
+    style="width:100%;max-width:980px;background:var(--surf);border:1px solid var(--border);border-radius:10px;padding:14px 18px">
+    <div style="display:flex;align-items:center;justify-content:space-between;cursor:pointer"
+      onclick="toggleInstructions()">
+      <span style="font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--cyan)">📖
+        How to Use — Instructions</span>
+      <span id="instrArrow" style="color:var(--muted);font-size:.8rem">▼ show</span>
+    </div>
+    <div id="instrBody" style="display:none;margin-top:11px">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">
+        <!-- Brute Force -->
+        <div style="background:var(--surf2);border:1px solid var(--border);border-radius:8px;padding:11px 13px">
+          <div
+            style="font-size:.7rem;font-weight:700;color:var(--cyan);margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em">
+            🔍 Brute Force Mode</div>
+          <ol style="font-size:.76rem;color:var(--muted);line-height:1.9;padding-left:16px">
+            <li>Select <strong style="color:var(--text)">Graph Type</strong> and set <strong
+                style="color:var(--text)">Nodes (n)</strong></li>
+            <li>Click the <strong style="color:var(--cyan)">🔍 Brute Force</strong> tab</li>
+            <li>All independent sets are <strong style="color:var(--green)">instantly enumerated</strong> and shown as
+              green tags</li>
+            <li>The exact count <strong style="color:var(--green)">|Ω(G)|</strong> is displayed at the bottom</li>
+          </ol>
+          <div style="margin-top:8px;font-size:.7rem;color:var(--muted);font-style:italic">⚠ Practical only for small
+            graphs (n ≤ 8) due to 2ⁿ complexity.</div>
+        </div>
+        <!-- FPAUS -->
+        <div style="background:var(--surf2);border:1px solid var(--border);border-radius:8px;padding:11px 13px">
+          <div
+            style="font-size:.7rem;font-weight:700;color:var(--yellow);margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em">
+            ⚡ FPAUS Approximate Mode</div>
+          <ol style="font-size:.76rem;color:var(--muted);line-height:1.9;padding-left:16px">
+            <li>Select <strong style="color:var(--text)">Graph Type</strong> and <strong style="color:var(--text)">Nodes
+                (n)</strong></li>
+            <li>Set <strong style="color:var(--text)">ε</strong> (accuracy), <strong
+                style="color:var(--text)">δ</strong> (failure prob) — M auto-computes</li>
+            <li>Set <strong style="color:var(--text)">Trial limit per step</strong> (0 = run full M trials)</li>
+            <li>Click the <strong style="color:var(--yellow)">⚡ FPAUS</strong> tab — chain <strong>G₀→G₁→…→Gₘ</strong>
+              appears</li>
+            <li>Click a <strong style="color:var(--cyan)">chain step</strong> (e.g. G₁) to select it</li>
+            <li>Press <strong style="color:var(--cyan)">▶ Start Step</strong> to animate sampling for that step</li>
+            <li>Use <strong style="color:var(--yellow)">⏸ Pause</strong> to freeze, then <strong
+                style="color:var(--text)">+1/+10/+N</strong> for manual steps</li>
+            <li>Press <strong style="color:var(--text)">⏭ Skip This Step</strong> to finish current step instantly</li>
+            <li>Press <strong style="color:var(--purple)">⚡ Run All Steps</strong> to complete all steps without
+              animation</li>
+            <li>Final banner shows <strong style="color:var(--green)">≈|Ω(G)|</strong> vs <strong
+                style="color:var(--orange)">True |Ω(G)|</strong></li>
+          </ol>
+        </div>
+        <!-- Bitmask Mode instructions -->
+        <div style="background:var(--surf2);border:1px solid var(--border);border-radius:8px;padding:11px 13px">
+          <div
+            style="font-size:.7rem;font-weight:700;color:var(--orange);margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em">
+            🔢 Bitmask Enumeration Mode</div>
+          <ol style="font-size:.76rem;color:var(--muted);line-height:1.9;padding-left:16px">
+            <li>Select <strong style="color:var(--text)">Graph Type</strong> and set <strong
+                style="color:var(--text)">Nodes (n)</strong></li>
+            <li>Click the <strong style="color:var(--orange)">🔢 Bitmask Enum</strong> tab</li>
+            <li>Press <strong style="color:var(--cyan)">▶ Start</strong> to animate mask-by-mask enumeration</li>
+            <li>Each mask <code style="color:var(--cyan)">0 → 2ⁿ−1</code> is decoded to a vertex subset and tested</li>
+            <li>Green = independent set, Red = not independent</li>
+            <li>Exact count <strong style="color:var(--green)">|IS(G)|</strong> shown when complete</li>
+          </ol>
+          <div style="margin-top:8px;font-size:.7rem;color:var(--muted);font-style:italic">⚠ Practical only for small
+            graphs (n ≤ 15) due to 2ⁿ complexity.</div>
+        </div>
+      </div>
+      <!-- Key concepts -->
+      <div
+        style="margin-top:11px;background:var(--surf2);border:1px solid var(--border);border-radius:8px;padding:11px 13px">
+        <div
+          style="font-size:.7rem;font-weight:700;color:var(--purple);margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em">
+          🧠 Key Concepts</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;font-size:.74rem;color:var(--muted);line-height:1.8">
+          <div style="flex:1;min-width:200px"><span style="color:var(--cyan);font-weight:600">Graph chain:</span> G₀ (no
+            edges) → G₁ (+e₁) → … → Gₘ = G, adding one edge per step</div>
+          <div style="flex:1;min-width:200px"><span style="color:var(--cyan);font-weight:600">Each step:</span> Sample
+            uniformly from Ω(Gᵢ₋₁), check if sample ∈ Ω(Gᵢ), estimate rᵢ = X / M</div>
+          <div style="flex:1;min-width:200px"><span style="color:var(--cyan);font-weight:600">Final count:</span> |Ω(G)|
+            ≈ 2ⁿ × r̃₁ × r̃₂ × … × r̃ₘ</div>
+          <div style="flex:1;min-width:200px"><span style="color:var(--cyan);font-weight:600">Total trials:</span> M × m
+            (M per step, m steps total)</div>
+          <div style="flex:1;min-width:200px"><span style="color:var(--cyan);font-weight:600">Orange edge</span> = newly
+            added edge in current step</div>
+          <div style="flex:1;min-width:200px"><span style="color:var(--green);font-weight:600">Green node</span> =
+            accepted sample | <span style="color:var(--red);font-weight:600">Red</span> = rejected</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Graph selector -->
+  <div class="graph-row" id="graphRow" style="display:none">
+    <label>Graph Type:</label>
+    <select class="styled-select" id="graphType" onchange="onTypeChange()">
+      <option value="path">Path Graph</option>
+      <option value="cycle">Cycle Graph</option>
+      <option value="complete" selected>Complete Graph</option>
+      <option value="random">Random Graph</option>
+      <option value="custom">Custom (manual edges)</option>
+    </select>
+    <div class="ni">
+      <label>Nodes (n):</label>
+      <input id="numNodes" type="number" value="3" min="2" max="50" oninput="buildGraph()">
+    </div>
+    <div class="ginfo" id="ginfo">—</div>
+  </div>
+
+  <div id="customRow" style="display:none;flex-wrap:wrap">
+    <span style="color:var(--muted);font-size:.76rem">Edges (e.g. 0-1,1-2):</span>
+    <input id="customEdges"
+      style="flex:1;min-width:150px;background:var(--surf2);border:1px solid var(--border);border-radius:7px;color:var(--text);padding:4px 8px;font-family:var(--mono);font-size:.76rem"
+      placeholder="0-1,1-2,2-3">
+    <button class="bs" onclick="buildGraph()">Apply</button>
+  </div>
+
+  <!-- BRUTE FORCE BOX -->
+  <div id="bfBox" style="display:none;width:100%;max-width:980px;flex-direction:column;gap:11px">
+
+    <!-- graph selector-->
+
+    <!-- 2-col: animated graph + progress -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px">
+      <div class="panel">
+        <div class="pt" id="bfAnimTitle">Current State</div>
+        <canvas id="bfAnimCanvas" width="280" height="280"></canvas>
+        <div id="bfCurrent"
+          style="font-family:var(--mono);font-size:.82rem;font-weight:700;text-align:center;color:var(--yellow);margin-top:6px;min-height:20px">
+          Press ▶ Start</div>
+        <div id="bfStatus"
+          style="font-family:var(--mono);font-size:.74rem;text-align:center;color:var(--muted);margin-top:3px;min-height:18px">
+          —</div>
+      </div>
+      <div class="panel">
+        <div class="pt">Progress</div>
+        <div class="cbox">
+          <div><span class="cl">Algorithm: </span><span class="cv" id="bfAlgoLabel">Brute Force</span></div>
+          <div><span class="cl">Total subsets (2ⁿ): </span><span class="cv" id="bfTotalSub">—</span></div>
+          <div><span class="cl">Checked: </span><span class="cv" id="bfChecked">0</span></div>
+          <div><span class="cl">Independent sets found: </span><span class="gv" id="bfAcc">0</span></div>
+          <div><span class="cl">True |Ω(G)| = </span><span class="ov" id="bfTrue">—</span></div>
+        </div>
+        <div style="margin-top:8px">
+          <div class="pl" id="bfPl">Ready.</div>
+          <div class="pbg">
+            <div class="pf" id="bfPf"></div>
+          </div>
+        </div>
+        <div class="pt" style="margin-top:9px">Log</div>
+        <div class="log" id="bfLog" style="height:160px"></div>
+      </div>
+    </div>
+
+    <!-- Accepted IS tags -->
+    <div class="panel">
+      <div class="pt">✅ Accepted Independent Sets</div>
+      <div class="bf-grid" id="bfGrid"></div>
+      <div class="bf-summary" id="bfSummary" style="margin-top:6px"></div>
+    </div>
+
+    <!-- Speed slider -->
+    <div class="slider-row">
+      <label>Animation Speed (0=fastest):</label>
+      <input type="range" id="bfSpeedSlider" min="0" max="1500" value="300" step="10"
+        oninput="document.getElementById('bfSpeedVal').textContent=this.value+'ms'">
+      <span class="slval" id="bfSpeedVal">300ms</span>
+    </div>
+
+  </div>
+
+  <!-- BITMASK BOX -->
+  <div id="bmBox" style="display:none;width:100%;max-width:980px;flex-direction:column;gap:11px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px">
+      <div class="panel">
+        <div class="pt" id="bmAnimTitle">Current Mask</div>
+        <canvas id="bmAnimCanvas" width="280" height="280"></canvas>
+        <div id="bmCurrent"
+          style="font-family:var(--mono);font-size:.82rem;font-weight:700;text-align:center;color:var(--yellow);margin-top:6px;min-height:20px">
+          Press Start</div>
+        <div id="bmStatus"
+          style="font-family:var(--mono);font-size:.74rem;text-align:center;color:var(--muted);margin-top:3px;min-height:18px">
+        </div>
+      </div>
+      <div class="panel">
+        <div class="pt">Progress</div>
+        <div class="cbox">
+          <div><span class="cl">Algorithm </span><span class="cv" id="bmAlgoLabel">Bitmask Enumeration</span></div>
+          <div><span class="cl">Total masks 2ⁿ </span><span class="cv" id="bmTotalMasks"></span></div>
+          <div><span class="cl">Current mask </span><span class="cv" id="bmMaskVal">—</span></div>
+          <div><span class="cl">Checked </span><span class="cv" id="bmChecked">0</span></div>
+          <div><span class="cl">Independent sets found </span><span class="gv" id="bmAcc">0</span></div>
+          <div><span class="cl">True |IS(G)| </span><span class="ov" id="bmTrue"></span></div>
+        </div>
+        <div style="margin-top:8px">
+          <div class="pl" id="bmPl">Ready.</div>
+          <div class="pbg">
+            <div class="pf" id="bmPf"></div>
+          </div>
+        </div>
+        <div class="pt" style="margin-top:9px">Log</div>
+        <div class="log" id="bmLog" style="height:160px"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="pt">Accepted Independent Sets</div>
+      <div class="bf-grid" id="bmGrid"></div>
+      <div class="bf-summary" id="bmSummary" style="margin-top:6px"></div>
+    </div>
+    <div class="slider-row">
+      <label>Animation Speed (0=fastest)</label>
+      <input type="range" id="bmSpeedSlider" min="0" max="1500" value="300" step="10"
+        oninput="document.getElementById('bmSpeedVal').textContent=this.value+'ms'">
+      <span class="slval" id="bmSpeedVal">300ms</span>
+    </div>
+  </div>
+
+  <!-- CHAIN STEPPER (FPAUS) -->
+  <div id="chainBox" style="display:none">
+    <div class="chain-title">Graph Chain — each step estimates one ratio rᵢ = |Ω(Gᵢ)| / |Ω(Gᵢ₋₁)|</div>
+    <div class="chain-steps" id="chainSteps"></div>
+    <div class="chain-formula" id="chainFormula"></div>
+  </div>
+
+  <!-- TOTAL TRIALS SUMMARY -->
+  <div class="total-box" id="totalBox" style="display:none">
+    <div class="tcard">
+      <div class="tl">M (trials/step)</div>
+      <div class="tv" style="color:var(--yellow)" id="tM">—</div>
+    </div>
+    <div class="tcard">
+      <div class="tl">m (edges)</div>
+      <div class="tv" style="color:var(--cyan)" id="tEdges">—</div>
+    </div>
+    <div class="tcard">
+      <div class="tl">Total trials (M×m)</div>
+      <div class="tv" style="color:var(--purple)" id="tTotal">—</div>
+    </div>
+    <div class="tcard">
+      <div class="tl">Steps done</div>
+      <div class="tv" style="color:var(--green)" id="tDone">0 / —</div>
+    </div>
+    <div class="tcard">
+      <div class="tl">Trials so far</div>
+      <div class="tv" style="color:var(--orange)" id="tSoFar">0</div>
+    </div>
+  </div>
+
+  <div class="mLive" id="mLive">M = —</div>
+
+  <!-- FPAUS Params -->
+  <div class="params" id="fpausParams" style="display:none">
+    <div class="pg">
+      <label>ε (accuracy)</label>
+      <input id="eps" type="number" value="0.5" step="0.05" min="0.01" max="0.99" oninput="updateM()">
+      <span class="hint">smaller → larger M</span>
+    </div>
+    <div class="pg">
+      <label>δ (failure prob)</label>
+      <input id="delta" type="number" value="0.1" step="0.05" min="0.001" max="0.99" oninput="updateM()">
+      <span class="hint">smaller → larger M</span>
+    </div>
+    <div class="pg">
+      <label>Trial limit per step (0=M)</label>
+      <input id="trialLimit" type="number" value="0" min="0">
+      <span class="hint">applies to each step</span>
+    </div>
+  </div>
+
+  <div class="slider-row" id="fpausSpeed" style="display:none">
+    <label>Speed (0=fastest):</label>
+    <input type="range" id="speedSlider" min="0" max="1500" value="150" step="10"
+      oninput="document.getElementById('speedVal').textContent=this.value+'ms'">
+    <span class="slval" id="speedVal">150ms</span>
+  </div>
+
+  <!-- 3-column main grid: Original G | Animated Gᵢ | IS panel -->
+  <div class="main-grid" id="mainGrid">
+    <!-- Original graph -->
+    <div class="panel">
+      <div class="pt">Original Graph G (final target)</div>
+      <canvas id="origCanvas" width="260" height="260"></canvas>
+      <div style="font-family:var(--mono);font-size:.72rem;color:var(--muted);text-align:center;margin-top:5px"
+        id="origInfo">—</div>
+    </div>
+    <!-- Animated step graph -->
+    <div class="panel">
+      <div class="pt" id="animTitle">Current Step Graph Gᵢ</div>
+      <canvas id="graphCanvas" width="260" height="260"></canvas>
+      <div id="curSample">—</div>
+    </div>
+    <!-- IS panel -->
+    <div class="panel" id="fpausRight" style="display:none">
+      <div class="pt" id="isLabel">Ω(Gᵢ₋₁) — sample source</div>
+      <div class="is-grid" id="isGrid"></div>
+      <div class="cbox">
+        <div><span class="cl">Step: </span><span class="cv" id="stepLabel">—</span></div>
+        <div><span class="cl">|Ω(Gᵢ₋₁)| = </span><span class="cv" id="cPrev">—</span></div>
+        <div><span class="cl">|Ω(Gᵢ)| (true) = </span><span class="cv" id="cCurr">—</span></div>
+        <div><span class="cl">r̃ᵢ = X/trial = </span><span class="cv" id="cRhat">—</span></div>
+        <div><span class="cl">≈|Ω(G)| so far = </span><span class="gv" id="cEst">—</span></div>
+        <div><span class="cl">True |Ω(G)| = </span><span class="ov" id="cTrue">—</span></div>
+      </div>
+      <div class="pt" style="margin-top:8px">Trial log</div>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+
+  <div class="progress" id="fpausProgress" style="display:none">
+    <div class="pl" id="pl">Select a step in the chain above, then press Start.</div>
+    <div class="pbg">
+      <div class="pf" id="pf"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <!-- Brute force controls -->
+    <button class="bp" id="btnBFStart" onclick="startBFStepAnimation()" style="display:none">▶ Start</button>
+    <button class="bpause" id="btnBFPause" onclick="toggleBFPause()" style="display:none" disabled>⏸ Pause</button>
+    <button class="bstop" id="btnBFStop" onclick="stopBFAnimation()" style="display:none" disabled>■ Stop</button>
+    <button class="bs" id="btnBFNext" onclick="bfNextStep()" style="display:none" disabled>⏭ Next Subset</button>
+    <!-- Bitmask controls -->
+    <button class="bp" id="btnBMStart" onclick="startBMAnimation()" style="display:none">Start</button>
+    <button class="bpause" id="btnBMPause" onclick="toggleBMPause()" style="display:none" disabled>Pause</button>
+    <button class="bstop" id="btnBMStop" onclick="stopBMAnimation()" style="display:none" disabled>Stop</button>
+    <button class="bs" id="btnBMNext" onclick="bmNextStep()" style="display:none" disabled>Next Mask</button>
+    <!-- FPAUS controls -->
+    <button class="bp" id="btnStart" onclick="startSampling()" style="display:none">▶ Start Step</button>
+    <button class="bpause" id="btnPause" onclick="togglePause()" style="display:none" disabled>⏸ Pause</button>
+    <button class="bstop" id="btnStop" onclick="stopSampling()" style="display:none" disabled>■ Stop</button>
+    <button class="bs" id="btnSkip" onclick="skipStep()" style="display:none" disabled>⏭ Skip This Step</button>
+    <button class="bp" id="btnRunAll" onclick="runAllSteps()" style="display:none">⚡ Run All Steps (instant)</button>
+    <button class="bs" onclick="resetAll()">↺ Reset</button>
+  </div>
+
+  <div class="manual-row" id="fpausManual" style="display:none">
+    <span>Manual (paused):</span>
+    <button class="bs" id="btnS1" onclick="manualStep(1)" disabled>+1</button>
+    <button class="bs" id="btnS10" onclick="manualStep(10)" disabled>+10</button>
+    <input id="manualN" type="number" value="50" min="1">
+    <button class="bs" id="btnSN" onclick="manualStep(parseInt(document.getElementById('manualN').value)||1)"
+      disabled>+N</button>
+  </div>
+  </div>
+
+  <div id="banner"></div>
+
+  <script>
+
+
+    function toggleTheme() {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      document.documentElement.setAttribute('data-theme', isLight ? 'dark' : 'light');
+      document.getElementById('themeBtn').textContent = isLight ? '☀ Light' : '🌙 Dark';
+    }
+
+    function toggleInstructions() {
+      const body = document.getElementById('instrBody');
+      const arrow = document.getElementById('instrArrow');
+      const open = body.style.display === 'none';
+      body.style.display = open ? 'block' : 'none';
+      arrow.textContent = open ? '▲ hide' : '▼ show';
+    }
+
+    // ─── Graph generators ──────────────────────────────────────────────────────────
+    function makePathEdges(n) { const e = []; for (let i = 0; i < n - 1; i++)e.push([i, i + 1]); return e; }
+    function makeCycleEdges(n) { const e = makePathEdges(n); if (n > 2) e.push([n - 1, 0]); return e; }
+    function makeCompleteEdges(n) { const e = []; for (let i = 0; i < n; i++)for (let j = i + 1; j < n; j++)e.push([i, j]); return e; }
+    function makeRandomEdges(n) {
+      const all = []; for (let i = 0; i < n; i++)for (let j = i + 1; j < n; j++)all.push([i, j]);
+      const cnt = Math.max(1, Math.floor(all.length * 0.5));
+      return [...all].sort(() => Math.random() - .5).slice(0, cnt);
+    }
+    function parseCustomEdges(n, str) {
+      const e = [];
+      str.split(',').forEach(p => {
+        const parts = p.trim().split('-');
+        if (parts.length === 2) { const a = parseInt(parts[0]), b = parseInt(parts[1]); if (!isNaN(a) && !isNaN(b) && a < n && b < n && a !== b) e.push([Math.min(a, b), Math.max(a, b)]); }
+      });
+      return e;
+    }
+
+    // ─── IS helpers ───────────────────────────────────────────────────────────────
+    function isIndep(set, edges) { for (const [a, b] of edges) if (set.includes(a) && set.includes(b)) return false; return true; }
+    function enumIS(n, edges) {
+      const res = []; for (let mask = 0; mask < (1 << n); mask++) { const s = []; for (let i = 0; i < n; i++)if (mask >> i & 1) s.push(i); if (isIndep(s, edges)) res.push(s); }
+      return res;
+    }
+    function ss(s) { return s.length === 0 ? '∅' : '{' + s.join(',') + '}'; }
+
+    // ─── State ─────────────────────────────────────────────────────────────────────
+    let GN = 3, ALL_EDGES = [], NODES_POS = [], CHAIN = [], OMEGA = [];
+    let currentStep = 1, stepRatios = [], stepsDone = 0;
+    let X = 0, M = 0, t = 0, running = false, paused = false, animTimer = null;
+    let currentMode = 'brute';
+    const EXACT_LIMIT = 20;
+
+    // ─── Build ────────────────────────────────────────────────────────────────────
+    function buildGraph() {
+      GN = parseInt(document.getElementById('numNodes').value) || 3;
+      const type = document.getElementById('graphType').value;
+      if (type === 'path') ALL_EDGES = makePathEdges(GN);
+      else if (type === 'cycle') ALL_EDGES = makeCycleEdges(GN);
+      else if (type === 'complete') ALL_EDGES = makeCompleteEdges(GN);
+      else if (type === 'random') ALL_EDGES = makeRandomEdges(GN);
+      else ALL_EDGES = parseCustomEdges(GN, document.getElementById('customEdges').value || '');
+
+      CHAIN = []; OMEGA = [];
+      const isLargeN = GN > EXACT_LIMIT;
+      if (!isLargeN) {
+        CHAIN.push([]); OMEGA.push(enumIS(GN, []));
+        for (let i = 0; i < ALL_EDGES.length; i++) { CHAIN.push(ALL_EDGES.slice(0, i + 1)); OMEGA.push(enumIS(GN, ALL_EDGES.slice(0, i + 1))); }
+      } else {
+        CHAIN.push([]); OMEGA.push(null);
+        for (let i = 0; i < ALL_EDGES.length; i++) { CHAIN.push(ALL_EDGES.slice(0, i + 1)); OMEGA.push(null); }
+      }
+
+      stepRatios = new Array(ALL_EDGES.length).fill(null);
+      currentStep = 1; stepsDone = 0;
+
+      NODES_POS = [];
+      const _r = GN > 30 ? .44 : .38;
+      for (let i = 0; i < GN; i++) { const a = 2 * Math.PI * i / GN - Math.PI / 2; NODES_POS.push({ x: .5 + _r * Math.cos(a), y: .5 + _r * Math.sin(a), l: GN <= 20 ? String(i) : '' }); }
+
+      const m = ALL_EDGES.length;
+      const trueCount = isLargeN ? null : OMEGA[m].length;
+      const omega0 = Math.pow(2, GN);
+      const trueStr = isLargeN ? '≈ use FPAUS' : trueCount;
+      if (isLargeN) {
+        document.getElementById('ginfo').innerHTML =
+          `n=${GN} | m=${m} edges | |Ω(G₀)|=2<sup>${GN}</sup> &nbsp;` +
+          `<span style="color:var(--orange);font-weight:700">⚠ n>${EXACT_LIMIT}: exact methods disabled — use ⚡ FPAUS tab</span>`;
+      } else {
+        document.getElementById('ginfo').textContent = `n=${GN} | m=${m} edges | |Ω(G₀)|=${omega0} | |Ω(G)|=${trueCount}`;
+      }
+      document.getElementById('cTrue').textContent = trueStr;
+      document.getElementById('origInfo').textContent = isLargeN
+        ? `n=${GN} | m=${m} edges | exact count: N/A`
+        : `|Ω(G)|=${trueCount} | m=${m} edges | n=${GN} nodes`;
+
+      updateM();
+      drawOriginal();
+      drawAnimCanvas(CHAIN[CHAIN.length - 1]);
+      if (currentMode === 'brute') runBitmaskSetup();
+      else if (currentMode === 'backtrack') runBruteForce();
+      else { renderChainStepper(); selectStep(1); }
+    }
+
+    function onTypeChange() {
+      document.getElementById('customRow').style.display = document.getElementById('graphType').value === 'custom' ? 'flex' : 'none';
+      buildGraph();
+    }
+
+    // ─── Draw helpers ─────────────────────────────────────────────────────────────
+    function drawOnCanvas(canvasEl, edges, newEdge = null, hl = null, acc = null) {
+      if (!NODES_POS.length) return;
+      const ctx = canvasEl.getContext('2d');
+      const W = canvasEl.width, H = canvasEl.height;
+      function gp(i) { return { x: NODES_POS[i].x * W, y: NODES_POS[i].y * H }; }
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(255,255,255,.04)';
+      for (let i = 20; i < W; i += 28)for (let j = 20; j < H; j += 28) { ctx.beginPath(); ctx.arc(i, j, 1, 0, Math.PI * 2); ctx.fill(); }
+      for (const [a, b] of edges) {
+        const A = gp(a), B = gp(b);
+        const isNew = newEdge && a === newEdge[0] && b === newEdge[1];
+        const conflict = hl && hl.includes(a) && hl.includes(b);
+        ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y);
+        ctx.strokeStyle = conflict ? '#f85149' : isNew ? 'rgba(240,136,62,.95)' : 'rgba(0,212,255,.32)';
+        ctx.lineWidth = conflict ? 3 : isNew ? 2.5 : 1.6; ctx.stroke();
+      }
+      for (let i = 0; i < GN; i++) {
+        const p = gp(i), ins = hl && hl.includes(i), r = ins ? 19 : 13;
+        if (ins) { const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 33); const c = acc === null ? '#bc8cff' : acc ? '#3fb950' : '#f85149'; g.addColorStop(0, c + '66'); g.addColorStop(1, 'transparent'); ctx.beginPath(); ctx.arc(p.x, p.y, 33, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill(); }
+        ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+        ctx.fillStyle = ins ? (acc === null ? '#bc8cff' : acc ? '#3fb950' : '#f85149') : '#00d4ff';
+        ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.2)'; ctx.lineWidth = 1.3; ctx.stroke();
+        ctx.font = `bold 11px 'JetBrains Mono'`; ctx.fillStyle = '#000'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(NODES_POS[i].l, p.x, p.y);
+      }
+    }
+
+    const origCanvas = document.getElementById('origCanvas');
+    const animCanvas = document.getElementById('graphCanvas');
+
+    function drawOriginal() {
+      drawOnCanvas(origCanvas, ALL_EDGES);
+    }
+
+    function drawAnimCanvas(edges, newEdge = null, hl = null, acc = null) {
+      drawOnCanvas(animCanvas, edges, newEdge, hl, acc);
+    }
+
+    // ─── IS grid ──────────────────────────────────────────────────────────────────
+    function renderIS(list = null, hl = null, acc = null) {
+      const g = document.getElementById('isGrid'); g.innerHTML = '';
+      const L = list || OMEGA[Math.max(currentStep - 1, 0)] || [];
+      L.slice(0, 36).forEach(s => {
+        const d = document.createElement('div'); d.className = 'tag'; d.textContent = ss(s);
+        if (hl !== null && JSON.stringify(s) === JSON.stringify(hl)) d.classList.add(acc ? 'hl' : 'rej');
+        g.appendChild(d);
+      });
+      if (L.length > 36) { const m = document.createElement('div'); m.style.cssText = 'font-size:.66rem;color:var(--muted);font-style:italic;margin-top:2px'; m.textContent = `+${L.length - 36} more`; g.appendChild(m); }
+    }
+
+    // ─── M computation ────────────────────────────────────────────────────────────
+    function computeM() {
+      const eps = parseFloat(document.getElementById('eps').value);
+      const dlt = parseFloat(document.getElementById('delta').value);
+      const m = Math.max(ALL_EDGES.length, 1);
+      if (!eps || !dlt || eps <= 0 || dlt <= 0) return null;
+      return Math.ceil((1296 * m * m * Math.log(2 * m / dlt)) / (eps * eps));
+    }
+    function effectiveTrials() {
+      const lim = parseInt(document.getElementById('trialLimit').value);
+      const Mv = computeM(); if (!Mv) return null;
+      return (lim && lim > 0) ? lim : Mv;
+    }
+    function updateM() {
+      const Mval = computeM(), used = effectiveTrials();
+      if (!Mval) { document.getElementById('mLive').textContent = 'M = ?'; return; }
+      const eps = parseFloat(document.getElementById('eps').value);
+      const dlt = parseFloat(document.getElementById('delta').value);
+      const m = Math.max(ALL_EDGES.length, 1);
+      const raw = (1296 * m * m * Math.log(2 * m / dlt)) / (eps * eps);
+      const lim = parseInt(document.getElementById('trialLimit').value);
+      document.getElementById('mLive').innerHTML =
+        `M = ⌈1296×${m}²×ln(2×${m}/${dlt})/${eps}²⌉ = ⌈${raw.toFixed(1)}⌉ = <strong>${Mval}</strong>`
+        + (lim > 0 ? ` &nbsp;<span style="color:var(--muted)">| override per step: <strong style="color:var(--cyan)">${lim}</strong></span>` : '');
+
+      // ── Warning: M > 50,000 ──────────────────────────────────────────────────
+      let warnEl = document.getElementById('mWarn');
+      if (!warnEl) {
+        warnEl = document.createElement('div');
+        warnEl.id = 'mWarn';
+        warnEl.style.cssText =
+          'margin-top:8px;padding:10px 14px;border-radius:8px;font-size:.82rem;line-height:1.55;' +
+          'background:rgba(248,209,72,.10);border:1px solid rgba(248,209,72,.40);color:#f8d148;' +
+          'display:none;';
+        document.getElementById('mLive').insertAdjacentElement('afterend', warnEl);
+      }
+      if (Mval > 1000000 && currentMode === 'fpaus') {
+        warnEl.style.display = 'block';
+        warnEl.innerHTML =
+          `⚠️ <strong>Warning:</strong> M = ${Mval.toLocaleString()} is very large — this may cause the simulation to run slowly or freeze the browser.<br>` +
+          `💡 <strong>Tip:</strong> Manually limit trials per step using the <em>"Max trials per step (override)"</em> field above — e.g. set it to <strong>1000</strong> or <strong>5000</strong> for a fast demo.`;
+      } else {
+        warnEl.style.display = 'none';
+      }
+
+      // Update total trials box
+      const mUsed = used || Mval;
+      document.getElementById('tM').textContent = mUsed.toLocaleString();
+      document.getElementById('tEdges').textContent = m;
+      document.getElementById('tTotal').textContent = (mUsed * m).toLocaleString();
+      document.getElementById('tDone').textContent = `${stepsDone} / ${m}`;
+    }
+
+    // ─── Chain stepper ────────────────────────────────────────────────────────────
+    function renderChainStepper() {
+      const c = document.getElementById('chainSteps'); c.innerHTML = '';
+      const g0 = document.createElement('span'); g0.className = 'chain-step'; g0.textContent = 'G₀ (∅)'; c.appendChild(g0);
+      for (let i = 0; i < ALL_EDGES.length; i++) {
+        const arr = document.createElement('span'); arr.className = 'chain-arrow'; arr.textContent = '→'; c.appendChild(arr);
+        const s = document.createElement('span'); s.className = 'chain-step'; s.id = `cs-${i + 1}`;
+        s.textContent = `G${i + 1} (+${ALL_EDGES[i][0]}-${ALL_EDGES[i][1]})`;
+        s.onclick = (idx => () => selectStep(idx))(i + 1);
+        c.appendChild(s);
+      }
+      updateChainFormula();
+    }
+
+    function selectStep(idx) {
+      currentStep = idx; resetPartial();
+      for (let i = 1; i <= ALL_EDGES.length; i++) {
+        const el = document.getElementById(`cs-${i}`);
+        if (el) el.className = 'chain-step' + (i === idx ? ' active' : stepRatios[i - 1] !== null ? ' done' : '');
+      }
+      const prevIS = OMEGA[idx - 1], currIS = OMEGA[idx];
+      const prevCount = prevIS === null ? 'sampled (Glauber)' : prevIS.length;
+      const currCount = currIS === null ? 'N/A (large n)' : currIS.length;
+      document.getElementById('isLabel').textContent = `Ω(G${idx - 1}) | ${prevCount} sets → sampling step ${idx}`;
+      document.getElementById('stepLabel').textContent = `G${idx - 1}→G${idx}, add edge ${ALL_EDGES[idx - 1].join('-')}`;
+      document.getElementById('cPrev').textContent = prevCount;
+      document.getElementById('cCurr').textContent = currCount;
+      document.getElementById('animTitle').textContent = `Step ${idx}: G${idx} (edges so far)`;
+      renderIS(prevIS || []);
+      drawAnimCanvas(CHAIN[idx], ALL_EDGES[idx - 1]);
+      updateChainFormula();
+      document.getElementById('pl').textContent = `Step ${idx}/${ALL_EDGES.length} ready. Press ▶ Start Step.`;
+    }
+
+    function updateChainFormula() {
+      const m = ALL_EDGES.length, omega0 = Math.pow(2, GN);
+      let parts = [`2^${GN}=<span class="cf-val">${omega0}</span>`];
+      let product = omega0;
+      for (let i = 0; i < m; i++) {
+        const r = stepRatios[i];
+        parts.push(r !== null ? `r̃${i + 1}=<span class="cf-val">${r.toFixed(3)}</span>` : `r̃${i + 1}=<span style="color:var(--muted)">?</span>`);
+        if (r !== null) product *= r;
+      }
+      const trueCount = OMEGA[m] === null ? 'N/A (large n)' : OMEGA[m].length;
+      const allDone = stepRatios.every(r => r !== null);
+      let html = parts.join(' × ') + (allDone ? ` = <span class="cf-est">≈${product.toFixed(3)}</span>` : '')
+        + ` &nbsp;|&nbsp; True=<span class="cf-true">${trueCount}</span>`;
+      document.getElementById('chainFormula').innerHTML = html;
+      if (allDone) document.getElementById('cEst').textContent = product.toFixed(3);
+    }
+
+    // ─── Brute force ──────────────────────────────────────────────────────────────
+    function runBruteForce() {
+      if (GN > 20) {
+        document.getElementById('bfGrid').innerHTML = '';
+        document.getElementById('bfSummary').innerHTML =
+          `<span style="color:var(--orange)">⚠ n=${GN} too large for backtracking (2<sup>${GN}</sup> subsets). Use ⚡ FPAUS tab instead.</span>`;
+        document.getElementById('bfCurrent').textContent = 'Too large — switch to FPAUS';
+        document.getElementById('bfTrue').textContent = 'N/A';
+        document.getElementById('bfTotalSub').textContent = '2^' + GN + ' = too large';
+        return;
+      }
+      const allIS = OMEGA[ALL_EDGES.length];
+      const grid = document.getElementById('bfGrid'); grid.innerHTML = '';
+      allIS.slice(0, 60).forEach(s => { const d = document.createElement('div'); d.className = 'bf-tag'; d.textContent = ss(s); grid.appendChild(d); });
+      if (allIS.length > 60) { const m = document.createElement('div'); m.style.cssText = 'font-size:.68rem;color:var(--muted);font-style:italic;margin-top:3px'; m.textContent = `+${allIS.length - 60} more`; grid.appendChild(m); }
+      document.getElementById('bfSummary').textContent = `Total independent sets = ${allIS.length}  (includes ∅)`;
+      drawOriginal(); drawAnimCanvas(ALL_EDGES);
+    }
+
+    // ─── Mode switch ──────────────────────────────────────────────────────────────
+    function setMode(m) {
+      currentMode = m;
+      if (m === 'fpaus') {
+        document.getElementById('mainTitle').textContent = '⚙️ FPAUS — Approximate Counting of Independent Sets';
+        document.getElementById('mainSubtitle').innerHTML = 'Chain: <strong>G₀ (no edges) → G₁ → … → Gₘ = G</strong>, one edge added per step.<br>Each step runs <strong>M trials</strong>. Total trials = <strong>M × m</strong>. Final count ≈ |Ω(G₀)| × r̃₁ × r̃₂ × … × r̃ₘ';
+      }
+      document.getElementById('tabBF').classList.toggle('active', m === 'brute');
+      document.getElementById('tabBT').classList.toggle('active', m === 'backtrack');
+      document.getElementById('tabFP').classList.toggle('active', m === 'fpaus');
+      ['chainBox', 'fpausParams', 'fpausSpeed', 'fpausRight', 'fpausProgress', 'fpausManual', 'totalBox'].forEach(id => {
+        document.getElementById(id).style.display = m === 'fpaus' ? '' : 'none';
+      });
+      ['btnStart', 'btnPause', 'btnStop', 'btnRunAll', 'btnSkip'].forEach(id => document.getElementById(id).style.display = m === 'fpaus' ? '' : 'none');
+      ['btnBFStart', 'btnBFPause', 'btnBFStop', 'btnBFNext'].forEach(id => document.getElementById(id).style.display = m === 'backtrack' ? '' : 'none');
+      document.getElementById('bfBox').style.display = m === 'backtrack' ? 'flex' : 'none';
+      document.getElementById('mainGrid').style.display = m === 'fpaus' ? '' : 'none';
+      document.getElementById('mLive').style.display = m === 'fpaus' ? '' : 'none';
+      document.getElementById('graphRow').style.display = 'flex';
+      document.getElementById('customRow').style.display = document.getElementById('graphType').value === 'custom' ? 'flex' : 'none';
+      document.getElementById('totalBox').style.display = m === 'fpaus' ? '' : 'none';
+      document.getElementById('fpausParams').style.display = m === 'fpaus' ? '' : 'none';
+      document.getElementById('fpausSpeed').style.display = m === 'fpaus' ? '' : 'none';
+      document.getElementById('fpausManual').style.display = m === 'fpaus' ? '' : 'none';
+
+      // Show/hide bitmask box and buttons
+      document.getElementById('bmBox').style.display = m === 'brute' ? 'flex' : 'none';
+      ['btnBMStart', 'btnBMPause', 'btnBMStop', 'btnBMNext'].forEach(id =>
+        document.getElementById(id).style.display = m === 'brute' ? '' : 'none');
+
+      if (m === 'brute') {
+        document.getElementById('mainTitle').textContent =
+          '🔢 Brute Force — Bitmask Enumeration of Independent Sets';
+        document.getElementById('mainSubtitle').innerHTML =
+          'Enumerate <strong>all 2ⁿ subsets</strong> via bitmask <code>mask 0 → 2ⁿ−1</code>.<br>' +
+          'For each mask, check if the vertex subset is independent. Exact count. Complexity <strong>O(2ⁿ·n)</strong>.';
+        runBitmaskSetup();
+      }
+      if (m === 'backtrack') {
+        document.getElementById('mainTitle').textContent =
+          '🔍 Backtracking — Exact Counting of Independent Sets';
+        document.getElementById('mainSubtitle').innerHTML =
+          'Enumerate <strong>all 2ⁿ subsets</strong> using backtracking (include / exclude each vertex).<br>Every independent set is found exactly. Time complexity <strong>O(2ⁿ)</strong>.';
+        runBruteForce();
+      }
+      if (m === 'fpaus') { renderChainStepper(); selectStep(1); }
+    }
+
+    // ─── Controls ─────────────────────────────────────────────────────────────────
+    function setButtons(state) {
+      document.getElementById('btnStart').disabled = state === 'running' || state === 'paused';
+      document.getElementById('btnRunAll').disabled = state === 'running' || state === 'paused';
+      document.getElementById('btnPause').disabled = state === 'idle' || state === 'done';
+      document.getElementById('btnStop').disabled = state === 'idle' || state === 'done';
+      document.getElementById('btnPause').textContent = state === 'paused' ? '▶ Resume' : '⏸ Pause';
+      // Skip always enabled once a step is selected (idle/running/paused), only disabled when done
+      document.getElementById('btnSkip').disabled = state === 'done';
+      const mp = state !== 'paused';
+      ['btnS1', 'btnS10', 'btnSN'].forEach(id => document.getElementById(id).disabled = mp);
+    }
+    function resetPartial() {
+      if (animTimer) cancelAnimationFrame(animTimer);
+      running = false; paused = false; X = 0; t = 0;
+      document.getElementById('log').innerHTML = '';
+      document.getElementById('pf').style.width = '0%';
+      ['sDone', 'sX'].forEach(id => { const e = document.getElementById(id); if (e) e.textContent = '0'; });
+      ['sR', 'sC', 'cRhat'].forEach(id => { const e = document.getElementById(id); if (e) e.textContent = '—'; });
+      document.getElementById('curSample').textContent = '—';
+      document.getElementById('banner').style.display = 'none';
+      if (currentMode === 'fpaus') setButtons('idle');
+      if (currentMode === 'backtrack') setBFButtons('idle');
+      if (currentMode === 'brute') setBMButtons('idle');
+    }
+    function resetAll() { stepRatios = new Array(ALL_EDGES.length).fill(null); stepsDone = 0; bfRunning = false; bfPaused = false; bfIndex = 0; bfAccCount = 0; if (bfTimer) cancelAnimationFrame(bfTimer); bmRunning = false; bmPaused = false; bmIndex = 0; bmAccCount = 0; if (bmTimer) cancelAnimationFrame(bmTimer); resetPartial(); buildGraph(); }
+
+    // ─── Sampling ─────────────────────────────────────────────────────────────────
+    function startSampling() {
+      const prevIS = OMEGA[currentStep - 1];
+      if (prevIS !== null && (!prevIS || !prevIS.length)) { alert('No IS in G' + (currentStep - 1)); return; }
+      M = effectiveTrials(); if (!M) { alert('Invalid params'); return; }
+      X = 0; t = 0; running = true; paused = false;
+      document.getElementById('log').innerHTML = '';
+      document.getElementById('banner').style.display = 'none';
+      setButtons('running');
+      scheduleFrame();
+    }
+    function scheduleFrame() {
+      if (!running || paused) return;
+      const sp = parseInt(document.getElementById('speedSlider').value) || 0;
+      const batch = sp === 0 ? 40 : sp < 100 ? 20 : sp < 400 ? 5 : sp < 800 ? 2 : 1;
+      const delay = sp < 100 ? 0 : sp - 100;
+      function frame() {
+        if (!running || paused) return;
+        for (let i = 0; i < batch && t < M; i++) doTrial();
+        if (t >= M) { finishStep(); return; }
+        if (delay > 0) setTimeout(() => { animTimer = requestAnimationFrame(frame); }, delay);
+        else animTimer = requestAnimationFrame(frame);
+      }
+      animTimer = requestAnimationFrame(frame);
+    }
+    function doTrial() {
+      if (t >= M) { finishStep(); return; }
+      const currEdges = CHAIN[currentStep];
+      const prevEdges = CHAIN[currentStep - 1];
+      const s = OMEGA[currentStep - 1] !== null
+        ? OMEGA[currentStep - 1][Math.floor(Math.random() * OMEGA[currentStep - 1].length)]
+        : sampleISApprox(GN, prevEdges);
+      const acc = isIndep(s, currEdges);
+      if (acc) X++;
+      const rhat = X / (t + 1);
+      let est = Math.pow(2, GN);
+      for (let i = 0; i < currentStep - 1; i++) if (stepRatios[i] !== null) est *= stepRatios[i];
+      est *= rhat;
+      drawAnimCanvas(CHAIN[currentStep], ALL_EDGES[currentStep - 1], s, acc);
+      renderIS(OMEGA[currentStep - 1] || [], s, acc);
+      document.getElementById('curSample').textContent = 'Sampled: ' + ss(s) + '  →  ' + (acc ? '✓ In Ω(G' + currentStep + ')' : '✗ Rejected');
+      document.getElementById('cRhat').textContent = `${X}/${t + 1}=${rhat.toFixed(4)}`;
+      const pct = ((t + 1) / M * 100).toFixed(1);
+      document.getElementById('pf').style.width = pct + '%';
+      // trials so far = completed steps * M + current t+1
+      const soFar = stepsDone * M + (t + 1);
+      document.getElementById('tSoFar').textContent = soFar.toLocaleString();
+      document.getElementById('pl').textContent = `Step ${currentStep}/${ALL_EDGES.length} | Trial ${t + 1}/${M} (${pct}%) | r̃=${rhat.toFixed(4)} | ≈|Ω|=${est.toFixed(3)} | Total so far: ${soFar}`;
+      const log = document.getElementById('log');
+      const e = document.createElement('div'); e.className = 'entry ' + (acc ? 'acc' : 'rej');
+      e.innerHTML = `<span class="en">#${t + 1}</span><span class="es">${ss(s)}</span><span class="er">${acc ? 'Accept' : 'Reject'}</span>`;
+      log.appendChild(e); log.scrollTop = log.scrollHeight;
+      t++;
+    }
+    function togglePause() { if (!running) return; paused = !paused; setButtons(paused ? 'paused' : 'running'); if (!paused) scheduleFrame(); }
+    function stopSampling() { if (animTimer) cancelAnimationFrame(animTimer); running = false; paused = false; setButtons('done'); }
+    function manualStep(n) { if (!paused) return; for (let i = 0; i < n && t < M; i++)doTrial(); if (t >= M) finishStep(); }
+
+    function finishStep() {
+      running = false; paused = false;
+      const rhat = t > 0 ? X / t : 0;
+      stepRatios[currentStep - 1] = rhat;
+      stepsDone++;
+      const el = document.getElementById(`cs-${currentStep}`); if (el) el.className = 'chain-step done';
+      updateChainFormula();
+      document.getElementById('tDone').textContent = `${stepsDone} / ${ALL_EDGES.length}`;
+      let est = Math.pow(2, GN);
+      for (const r of stepRatios) if (r !== null) est *= r;
+      const trueFinal = OMEGA[ALL_EDGES.length] === null ? 'N/A (large n)' : OMEGA[ALL_EDGES.length].length;
+      const b = document.getElementById('banner'); b.style.display = 'block';
+      b.innerHTML = `Step ${currentStep} done! r̃${currentStep}=${rhat.toFixed(4)} | Running ≈|Ω(G)|=${est.toFixed(3)} | True=${trueFinal} | Total trials so far: ${(stepsDone * (effectiveTrials() || M)).toLocaleString()}`;
+      setButtons('done');
+      if (currentStep < ALL_EDGES.length) setTimeout(() => selectStep(currentStep + 1), 700);
+    }
+
+    function skipStep() {
+      // Works from idle OR running/paused — runs all M trials instantly for current step
+      if (animTimer) cancelAnimationFrame(animTimer);
+      running = false; paused = false;
+      const Mv = effectiveTrials(); if (!Mv) { alert('Invalid params'); return; }
+      M = Mv;
+      const prevIS = OMEGA[currentStep - 1], currEdges = CHAIN[currentStep], prevEdges = CHAIN[currentStep - 1];
+      // If already started (t>0) continue from where we are, else start fresh
+      if (t === 0) { X = 0; }
+      const remaining = M - t;
+      for (let i = 0; i < remaining; i++) {
+        const s = prevIS !== null
+          ? prevIS[Math.floor(Math.random() * prevIS.length)]
+          : sampleISApprox(GN, prevEdges);
+        if (isIndep(s, currEdges)) X++;
+        t++;
+      }
+      finishStep();
+    }
+
+    function runAllSteps() {
+      stepRatios = new Array(ALL_EDGES.length).fill(null); stepsDone = 0;
+      const Mv = effectiveTrials(); if (!Mv) { alert('Invalid params'); return; }
+      for (let step = 1; step <= ALL_EDGES.length; step++) {
+        const prevIS = OMEGA[step - 1], currEdges = CHAIN[step], prevEdges = CHAIN[step - 1];
+        let xL = 0;
+        for (let i = 0; i < Mv; i++) {
+          const s = prevIS !== null
+            ? prevIS[Math.floor(Math.random() * prevIS.length)]
+            : sampleISApprox(GN, prevEdges);
+          if (isIndep(s, currEdges)) xL++;
+        }
+        stepRatios[step - 1] = xL / Mv; stepsDone++;
+        const el = document.getElementById(`cs-${step}`); if (el) el.className = 'chain-step done';
+      }
+      updateChainFormula();
+      const m = ALL_EDGES.length;
+      let est = Math.pow(2, GN); for (const r of stepRatios) if (r !== null) est *= r;
+      const trueFinal = OMEGA[m] === null ? 'N/A (large n)' : OMEGA[m].length;
+      document.getElementById('tDone').textContent = `${m} / ${m}`;
+      document.getElementById('tSoFar').textContent = (Mv * m).toLocaleString();
+      const b = document.getElementById('banner'); b.style.display = 'block';
+      b.innerHTML = `All ${m} steps done! Total trials = M×m = ${Mv}×${m} = <strong>${Mv * m}</strong> | ≈|Ω(G)| = <strong>${est.toFixed(3)}</strong> | True = <strong>${trueFinal}</strong>`;
+    }
+
+    // For large n, sample a random IS from a graph using Gibbs/Glauber dynamics
+    function sampleISApprox(n, edges, burnin = 500) {
+      // Start from empty set, run Glauber dynamics
+      const inIS = new Array(n).fill(false);
+      const adj = buildAdj(n, edges);
+      for (let iter = 0; iter < burnin + 50; iter++) {
+        const v = Math.floor(Math.random() * n);
+        // Can we include v? Only if no neighbor is in IS
+        const canAdd = !(adj[v] || []).some(u => inIS[u]);
+        if (inIS[v]) {
+          // Remove with prob 0.5
+          if (Math.random() < 0.5) inIS[v] = false;
+        } else if (canAdd) {
+          // Add with prob 0.5
+          if (Math.random() < 0.5) inIS[v] = true;
+        }
+      }
+      const result = [];
+      for (let i = 0; i < n; i++) if (inIS[i]) result.push(i);
+      return result;
+    }
+
+    // ─── BITMASK ENUMERATION ────────────────────────────────────────────────────
+    let bmIndex = 0, bmAccCount = 0, bmRunning = false, bmPaused = false, bmTimer = null;
+
+    function setBMButtons(state) {
+      document.getElementById('btnBMStart').disabled = (state === 'running' || state === 'paused');
+      document.getElementById('btnBMPause').disabled = (state === 'idle' || state === 'done');
+      document.getElementById('btnBMStop').disabled = (state === 'idle' || state === 'done');
+      document.getElementById('btnBMNext').disabled = state !== 'paused';
+      document.getElementById('btnBMPause').textContent = state === 'paused' ? 'Resume' : 'Pause';
+    }
+
+    function runBitmaskSetup() {
+      if (GN > 20) {
+        document.getElementById('bmBox').innerHTML =
+          `<div style="padding:30px;text-align:center;color:var(--orange);font-family:var(--mono);font-size:.9rem">
+        ⚠ n=${GN} is too large for Bitmask Enumeration (would need 2<sup>${GN}</sup> = ${(Math.pow(2, GN)).toExponential(2)} iterations).<br><br>
+        <strong>Switch to the ⚡ FPAUS tab</strong> — it approximates |Ω(G)| in polynomial time using sampling!
+      </div>`;
+        return;
+      }
+      const total = 1 << GN;
+      document.getElementById('bmTotalMasks').textContent = total + ' (2^' + GN + ')';
+      document.getElementById('bmTrue').textContent = OMEGA[ALL_EDGES.length].length;
+      document.getElementById('bmChecked').textContent = '0';
+      document.getElementById('bmAcc').textContent = '0';
+      document.getElementById('bmLog').innerHTML = '';
+      document.getElementById('bmPf').style.width = '0';
+      document.getElementById('bmGrid').innerHTML = '';
+      document.getElementById('bmSummary').textContent = '';
+      document.getElementById('bmCurrent').textContent = 'Press Start';
+      document.getElementById('bmStatus').innerHTML = '';
+      document.getElementById('bmMaskVal').textContent = '—';
+      document.getElementById('bmPl').textContent = 'Press Start to animate bitmask enumeration (mask 0 → 2ⁿ−1).';
+      drawOnCanvas(document.getElementById('bmAnimCanvas'), ALL_EDGES);
+      bmIndex = 0; bmAccCount = 0; bmRunning = false; bmPaused = false;
+      setBMButtons('idle');
+    }
+
+    function startBMAnimation() {
+      bmIndex = 0; bmAccCount = 0;
+      document.getElementById('bmLog').innerHTML = '';
+      document.getElementById('bmPf').style.width = '0';
+      document.getElementById('bmGrid').innerHTML = '';
+      document.getElementById('bmSummary').textContent = '';
+      document.getElementById('bmChecked').textContent = '0';
+      document.getElementById('bmAcc').textContent = '0';
+      bmRunning = true; bmPaused = false;
+      setBMButtons('running');
+      bmSchedule();
+    }
+
+    function bmSchedule() {
+      if (!bmRunning || bmPaused) return;
+      const sp = parseInt(document.getElementById('bmSpeedSlider').value) || 200;
+      const batch = sp === 0 ? 80 : sp < 50 ? 25 : sp < 200 ? 8 : sp < 500 ? 3 : 1;
+      const delay = sp < 100 ? 0 : Math.floor(sp * 0.5);
+      function frame() {
+        if (!bmRunning || bmPaused) return;
+        for (let i = 0; i < batch && bmIndex < (1 << GN); i++) doBMStep();
+        if (bmIndex >= (1 << GN)) { finishBMAnimation(); return; }
+        if (delay === 0) bmTimer = requestAnimationFrame(frame);
+        else bmTimer = setTimeout(() => requestAnimationFrame(frame), delay);
+      }
+      bmTimer = requestAnimationFrame(frame);
+    }
+
+    function doBMStep() {
+      const total = 1 << GN;
+      if (bmIndex >= total) { finishBMAnimation(); return; }
+      const mask = bmIndex++;
+
+      // Build subset from bits
+      const subset = [];
+      for (let i = 0; i < GN; i++) if (mask & (1 << i)) subset.push(i);
+
+      const ind = isIndep(subset, ALL_EDGES);
+      if (ind) bmAccCount++;
+
+      const binStr = mask.toString(2).padStart(GN, '0');
+      const setLabel = subset.length === 0 ? '∅' : ss(subset);
+
+      document.getElementById('bmChecked').textContent = bmIndex;
+      document.getElementById('bmAcc').textContent = bmAccCount;
+      document.getElementById('bmMaskVal').textContent = binStr + ' (' + mask + ')';
+      document.getElementById('bmPf').style.width = (bmIndex / total * 100).toFixed(1) + '%';
+      document.getElementById('bmPl').textContent = 'Mask ' + bmIndex + '/' + total + ' — ' + bmAccCount + ' IS found';
+      document.getElementById('bmCurrent').textContent = 'mask ' + binStr + ' → ' + setLabel;
+      document.getElementById('bmStatus').innerHTML = ind
+        ? '<span style="color:var(--green);font-weight:700">✔ Independent Set</span>'
+        : '<span style="color:var(--red)">✘ Not independent</span>';
+
+      drawOnCanvas(document.getElementById('bmAnimCanvas'), ALL_EDGES, null, subset, ind);
+
+      // Log
+      const log = document.getElementById('bmLog');
+      const e = document.createElement('div');
+      e.className = 'entry ' + (ind ? 'acc' : 'rej');
+      e.innerHTML = `<span class="en">${mask}</span><span class="es">${binStr} → ${setLabel}</span><span class="er">${ind ? 'IS' : '✘'}</span>`;
+      log.appendChild(e); log.scrollTop = log.scrollHeight;
+
+      // Accepted tags
+      if (ind) {
+        const grid = document.getElementById('bmGrid');
+        if (grid.children.length < 60) {
+          const d = document.createElement('div');
+          d.className = 'bf-tag'; d.textContent = ss(subset); grid.appendChild(d);
+        }
+        document.getElementById('bmSummary').textContent = 'Found ' + bmAccCount + ' independent sets so far';
+      }
+    }
+
+    function finishBMAnimation() {
+      bmRunning = false; bmPaused = false;
+      setBMButtons('done');
+      document.getElementById('bmCurrent').textContent = 'Done!';
+      document.getElementById('bmStatus').innerHTML = '<span style="color:var(--green);font-weight:700">Complete! |IS(G)| = ' + bmAccCount + '</span>';
+      document.getElementById('bmSummary').textContent = 'Total independent sets: ' + bmAccCount;
+      document.getElementById('bmPl').textContent = 'Bitmask complete. Exact |IS(G)| = ' + bmAccCount;
+    }
+
+    function toggleBMPause() {
+      if (!bmRunning) return;
+      bmPaused = !bmPaused;
+      setBMButtons(bmPaused ? 'paused' : 'running');
+      if (!bmPaused) bmSchedule();
+    }
+
+    function bmNextStep() {
+      if (!bmPaused || bmIndex >= (1 << GN)) return;
+      doBMStep();
+      if (bmIndex >= (1 << GN)) finishBMAnimation();
+    }
+
+    function stopBMAnimation() {
+      bmRunning = false; bmPaused = false;
+      if (bmTimer) cancelAnimationFrame(bmTimer);
+      setBMButtons('done');
+      document.getElementById('bmPl').textContent = 'Stopped at mask ' + bmIndex + '. Found ' + bmAccCount + ' IS so far.';
+    }
+    // ─── END BITMASK ────────────────────────────────────────────────────────────
+
+
+    // ─── Brute force animation ───────────────────────────────────────────────────
+    let bfSteps = [], bfIndex = 0, bfAccCount = 0, bfRunning = false, bfPaused = false, bfTimer = null;
+
+    // Pre-generate all backtracking steps as a flat list for animation
+    function generateBFSteps(n, adj) {
+      const steps = [];
+      function backtrack(currentSet, excluded, vertex) {
+        steps.push({ type: 'visit', vertex, currentSet: [...currentSet], excluded: new Set(excluded) });
+        if (vertex === n) {
+          steps.push({ type: 'save', set: [...currentSet] });
+          return;
+        }
+        if (excluded.has(vertex)) {
+          steps.push({ type: 'skip', vertex, reason: 'excluded', currentSet: [...currentSet] });
+          backtrack(currentSet, excluded, vertex + 1);
+          return;
+        }
+        // Include vertex
+        steps.push({ type: 'include', vertex, currentSet: [...currentSet] });
+        const newExcluded = new Set(excluded);
+        (adj[vertex] || []).forEach(nb => newExcluded.add(nb));
+        currentSet.push(vertex);
+        backtrack(currentSet, newExcluded, vertex + 1);
+        currentSet.pop();
+        // Exclude vertex
+        steps.push({ type: 'exclude', vertex, currentSet: [...currentSet] });
+        backtrack(currentSet, excluded, vertex + 1);
+      }
+      backtrack([], new Set(), 0);
+      return steps;
+    }
+
+    function buildAdj(n, edges) {
+      const adj = {};
+      for (let i = 0; i < n; i++) adj[i] = [];
+      for (const [a, b] of edges) { adj[a].push(b); adj[b].push(a); }
+      return adj;
+    }
+
+    function runBruteForce() {
+      if (GN > 20) {
+        document.getElementById('bfGrid').innerHTML = '';
+        document.getElementById('bfSummary').innerHTML =
+          `<span style="color:var(--orange)">⚠ n=${GN} too large for backtracking (2<sup>${GN}</sup> subsets). Use ⚡ FPAUS tab instead.</span>`;
+        document.getElementById('bfCurrent').textContent = 'Too large — switch to FPAUS';
+        document.getElementById('bfTrue').textContent = 'N/A';
+        document.getElementById('bfTotalSub').textContent = '2^' + GN + ' = too large';
+        setBFButtons('done');
+        return;
+      }
+      // Just show accepted IS tags without animating
+      const allIS = OMEGA[ALL_EDGES.length];
+      const grid = document.getElementById('bfGrid'); grid.innerHTML = '';
+      allIS.slice(0, 60).forEach(s => { const d = document.createElement('div'); d.className = 'bf-tag'; d.textContent = ss(s); grid.appendChild(d); });
+      if (allIS.length > 60) { const m = document.createElement('div'); m.style.cssText = 'font-size:.68rem;color:var(--muted);font-style:italic;margin-top:3px'; m.textContent = `+${allIS.length - 60} more`; grid.appendChild(m); }
+      document.getElementById('bfSummary').textContent = `Total independent sets = ${allIS.length}`;
+      document.getElementById('bfTrue').textContent = allIS.length;
+      document.getElementById('bfTotalSub').textContent = allIS.length + ' (IS count)';
+      document.getElementById('bfChecked').textContent = '0';
+      document.getElementById('bfAcc').textContent = '0';
+      document.getElementById('bfLog').innerHTML = '';
+      document.getElementById('bfPf').style.width = '0%';
+      document.getElementById('bfCurrent').textContent = 'Press ▶ Start to animate backtracking';
+      document.getElementById('bfStatus').innerHTML = '—';
+      document.getElementById('bfPl').textContent = 'Press ▶ Start to animate the backtracking algorithm step by step.';
+      drawOnCanvas(document.getElementById('bfAnimCanvas'), ALL_EDGES);
+      bfSteps = []; bfIndex = 0; bfAccCount = 0; bfRunning = false; bfPaused = false;
+      setBFButtons('idle');
+    }
+
+    function setBFButtons(state) {
+      document.getElementById('btnBFStart').disabled = state === 'running' || state === 'paused';
+      document.getElementById('btnBFPause').disabled = state === 'idle' || state === 'done';
+      document.getElementById('btnBFStop').disabled = state === 'idle' || state === 'done';
+      document.getElementById('btnBFNext').disabled = state !== 'paused';
+      document.getElementById('btnBFPause').textContent = state === 'paused' ? '▶ Resume' : '⏸ Pause';
+    }
+
+    function startBFStepAnimation() {
+      const adj = buildAdj(GN, ALL_EDGES);
+      bfSteps = generateBFSteps(GN, adj);
+      bfIndex = 0; bfAccCount = 0;
+      document.getElementById('bfLog').innerHTML = '';
+      document.getElementById('bfPf').style.width = '0%';
+      document.getElementById('bfChecked').textContent = '0';
+      document.getElementById('bfAcc').textContent = '0';
+      document.getElementById('bfGrid').innerHTML = '';
+      document.getElementById('bfSummary').textContent = '';
+      bfRunning = true; bfPaused = false;
+      setBFButtons('running');
+      bfSchedule();
+    }
+
+    function bfSchedule() {
+      if (!bfRunning || bfPaused) return;
+      const spEl = document.getElementById('bfSpeedSlider') || document.getElementById('speedSlider');
+      const sp = spEl ? parseInt(spEl.value) || 200 : 200;
+      const batch = sp === 0 ? 30 : sp <= 50 ? 15 : sp <= 150 ? 5 : sp <= 400 ? 2 : 1;
+      const delay = sp <= 100 ? 0 : Math.floor(sp * 0.5);
+      function frame() {
+        if (!bfRunning || bfPaused) return;
+        for (let i = 0; i < batch && bfIndex < bfSteps.length; i++) doBFStep();
+        if (bfIndex >= bfSteps.length) { finishBFAnimation(); return; }
+        if (delay > 0) bfTimer = setTimeout(() => requestAnimationFrame(frame), delay);
+        else bfTimer = requestAnimationFrame(frame);
+      }
+      bfTimer = requestAnimationFrame(frame);
+    }
+
+    function doBFStep() {
+      if (bfIndex >= bfSteps.length) { finishBFAnimation(); return; }
+      const step = bfSteps[bfIndex]; bfIndex++;
+      const log = document.getElementById('bfLog');
+
+      if (step.type === 'save') {
+        bfAccCount++;
+        // Add to accepted IS tags
+        const grid = document.getElementById('bfGrid');
+        const d = document.createElement('div'); d.className = 'bf-tag'; d.textContent = ss(step.set); grid.appendChild(d);
+        document.getElementById('bfAcc').textContent = bfAccCount;
+        document.getElementById('bfSummary').textContent = `Found ${bfAccCount} independent set(s) so far`;
+        document.getElementById('bfCurrent').textContent = '✓ Saved: ' + ss(step.set);
+        document.getElementById('bfStatus').innerHTML = '<span style="color:var(--green);font-weight:700">✓ Independent set saved!</span>';
+        drawOnCanvas(document.getElementById('bfAnimCanvas'), ALL_EDGES, null, step.set, true);
+        const e = document.createElement('div'); e.className = 'entry acc';
+        e.innerHTML = `<span class="en">#${bfAccCount}</span><span class="es">SAVE ${ss(step.set)}</span><span class="er">Accept</span>`;
+        log.appendChild(e);
+      } else if (step.type === 'include') {
+        document.getElementById('bfCurrent').textContent = `Include vertex ${step.vertex} → current: ${ss([...step.currentSet, step.vertex])}`;
+        document.getElementById('bfStatus').innerHTML = `<span style="color:var(--cyan)">↳ Try including v${step.vertex}</span>`;
+        drawOnCanvas(document.getElementById('bfAnimCanvas'), ALL_EDGES, null, [...step.currentSet, step.vertex], true);
+        const e = document.createElement('div'); e.className = 'entry acc';
+        e.innerHTML = `<span class="en">v${step.vertex}</span><span class="es">Include → ${ss([...step.currentSet, step.vertex])}</span><span class="er" style="color:var(--cyan)">Try</span>`;
+        log.appendChild(e);
+      } else if (step.type === 'exclude') {
+        document.getElementById('bfCurrent').textContent = `Exclude vertex ${step.vertex} → backtrack`;
+        document.getElementById('bfStatus').innerHTML = `<span style="color:var(--yellow)">↩ Exclude v${step.vertex}, backtrack</span>`;
+        drawOnCanvas(document.getElementById('bfAnimCanvas'), ALL_EDGES, null, step.currentSet, null);
+        const e = document.createElement('div'); e.className = 'entry rej';
+        e.innerHTML = `<span class="en">v${step.vertex}</span><span class="es">Exclude → backtrack</span><span class="er" style="color:var(--yellow)">Back</span>`;
+        log.appendChild(e);
+      } else if (step.type === 'skip') {
+        document.getElementById('bfCurrent').textContent = `Skip v${step.vertex} (neighbor excluded)`;
+        document.getElementById('bfStatus').innerHTML = `<span style="color:var(--red)">✗ v${step.vertex} in excluded set — skip</span>`;
+        drawOnCanvas(document.getElementById('bfAnimCanvas'), ALL_EDGES, null, step.currentSet, false);
+        const e = document.createElement('div'); e.className = 'entry rej';
+        e.innerHTML = `<span class="en">v${step.vertex}</span><span class="es">Skipped (excluded)</span><span class="er">Skip</span>`;
+        log.appendChild(e);
+      }
+
+      const total = bfSteps.length;
+      document.getElementById('bfChecked').textContent = bfIndex;
+      document.getElementById('bfPf').style.width = ((bfIndex / total) * 100).toFixed(1) + '%';
+      document.getElementById('bfPl').textContent = `Step ${bfIndex}/${total} | ${bfAccCount} IS found`;
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function toggleBFPause() {
+      if (!bfRunning) return;
+      bfPaused = !bfPaused;
+      setBFButtons(bfPaused ? 'paused' : 'running');
+      if (!bfPaused) bfSchedule();
+    }
+
+    function bfNextStep() {
+      if (!bfPaused || bfIndex >= bfSteps.length) return;
+      doBFStep();
+      if (bfIndex >= bfSteps.length) finishBFAnimation();
+    }
+
+    function stopBFAnimation() {
+      bfRunning = false; bfPaused = false;
+      if (bfTimer) cancelAnimationFrame(bfTimer);
+      setBFButtons('done');
+      document.getElementById('bfPl').textContent = `Stopped at step ${bfIndex}/${bfSteps.length}. Found ${bfAccCount} IS so far.`;
+    }
+
+    function finishBFAnimation() {
+      bfRunning = false; bfPaused = false;
+      setBFButtons('done');
+      document.getElementById('bfCurrent').textContent = '✅ Done!';
+      document.getElementById('bfStatus').innerHTML = `<span style="color:var(--green);font-weight:700">Complete! |Ω(G)| = ${bfAccCount}</span>`;
+      document.getElementById('bfSummary').textContent = `Total independent sets = ${bfAccCount}`;
+      document.getElementById('bfPl').textContent = `Backtracking complete. Exact |Ω(G)| = ${bfAccCount}`;
+      drawOnCanvas(document.getElementById('bfAnimCanvas'), ALL_EDGES);
+    }
+
+
+    // ─── Init
+
+    // ─── Init ──────────────────────────────────────────────────────────────────────
+    buildGraph();
+    setMode('brute');
+  </script>
+</body>
+
+</html>

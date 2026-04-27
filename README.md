@@ -1,49 +1,146 @@
-FPAUS — Approximate Counting of Independent Sets
-An interactive web-based visualization tool that demonstrates three algorithms for counting independent sets in a graph — from exact brute force methods to fully polynomial approximate counting.
+# FPAUS — Approximate Counting of Independent Sets
 
-What is this?
-This tool visually demonstrates the connection between approximate sampling and approximate counting — the foundational result by Jerrum, Valiant, and Vazirani (1986).
+An interactive web-based visualization tool that demonstrates three algorithms for counting independent sets in a graph, from exact brute-force methods to fully polynomial approximate counting. Because apparently counting vertex subsets needed a dramatic career arc.
 
-Given a graph G, counting the number of independent sets (|Ω(G)|) is a #P-Hard problem. This tool shows three approaches:
+---
 
-Three Modes
-🔢 Brute Force (Bitmask Enumeration)
-Enumerates all 2ⁿ subsets using bitmask from 0 → 2ⁿ⁻¹. Checks each subset for independence. Exact count. Time complexity O(2ⁿ · n). Practical only for small graphs (n ≤ 20).
+## What is this?
 
-🔍 Backtracking
-Enumerates all 2ⁿ subsets using recursive include/exclude backtracking. Every independent set is found exactly. Time complexity O(2ⁿ). Practical only for small graphs (n ≤ 20).
+This tool visually demonstrates the connection between **approximate sampling** and **approximate counting**, based on the foundational result of **Jerrum, Valiant, and Vazirani (1986)**.
 
-⚡ FPAUS (Approximate)
-Uses a graph chain G₀ → G₁ → … → Gₘ = G, adding one edge per step. Each step estimates the ratio rᵢ = |Ω(Gᵢ)| / |Ω(Gᵢ₋₁)| using M random trials. Final estimate: |Ω(G)| ≈ 2ⁿ × r̃₁ × r̃₂ × … × r̃ₘ. Runs in polynomial time. Works for any graph size.
+Given a graph \( G \), counting the number of independent sets \( |\Omega(G)| \) is a **#P-hard** problem.
 
-Features
-Animate step by step or run all steps instantly
+This visualizer shows three different approaches:
 
-Adjustable ε (accuracy) and δ (failure probability) parameters
+- Exact brute-force enumeration  
+- Recursive backtracking  
+- Fully polynomial randomized approximation via sampling
 
-Live M computation with cap to prevent browser freeze
+---
 
-Support for Path, Cycle, Complete, Random, and Custom graphs
+## Three Modes
 
-Light and Dark theme
+## 🔢 Brute Force (Bitmask Enumeration)
 
-Works for large n using Glauber dynamics sampler
+Enumerates all \(2^n\) subsets using bitmasks from `0` to `2^n - 1`.
 
-Key Concepts
-FPRAS — Fully Polynomial Randomized Approximation Scheme
+Each subset is checked for independence.
 
-FPAUS — Fully Polynomial Almost Uniform Sampler
+- Exact count
+- Time Complexity: **O(2ⁿ · n)**
+- Practical for small graphs (`n ≤ 20`)
 
-ε-uniform sampling — sampling where every element's probability is within ε of perfectly uniform
+---
 
-Sampling implies Counting — Jerrum, Valiant, Vazirani (1986)
+## 🔍 Backtracking
 
-Tech Stack
-Pure HTML, CSS, JavaScript
+Uses recursive include/exclude branching to enumerate all valid independent sets.
 
-No frameworks, no dependencies
+Each independent set is found exactly.
 
-Canvas API for graph drawing
+- Exact count
+- Time Complexity: **O(2ⁿ)**
+- Practical for small graphs (`n ≤ 20`)
 
-How to Run
-Just open index.html in any browser. No installation needed
+---
+
+## ⚡ FPAUS (Approximate)
+
+Builds a graph chain:
+
+\[
+G_0 \rightarrow G_1 \rightarrow \cdots \rightarrow G_m = G
+\]
+
+where one edge is added at each step.
+
+At each stage, estimate:
+
+\[
+r_i = \frac{|\Omega(G_i)|}{|\Omega(G_{i-1})|}
+\]
+
+using random sampling trials.
+
+Final estimate:
+
+\[
+|\Omega(G)| \approx 2^n \cdot \tilde r_1 \cdot \tilde r_2 \cdot \cdots \cdot \tilde r_m
+\]
+
+- Polynomial-time randomized approximation
+- Works for larger graphs
+- Demonstrates sampling ⇒ counting reduction
+
+Civilization occasionally achieves something beautiful.
+
+---
+
+## Features
+
+- Step-by-step animation or instant execution
+- Adjustable **ε** (accuracy) and **δ** (failure probability)
+- Live computation of trial count **M**
+- Safety cap to prevent browser meltdown
+- Graph types:
+  - Path
+  - Cycle
+  - Complete
+  - Random
+  - Custom
+- Light / Dark theme
+- Large graph support using Glauber dynamics sampling
+
+---
+
+## Key Concepts
+
+### FPRAS
+
+**Fully Polynomial Randomized Approximation Scheme**
+
+Returns a \((1 \pm \epsilon)\)-approximation in polynomial time with high probability.
+
+### FPAUS
+
+**Fully Polynomial Almost Uniform Sampler**
+
+Samples nearly uniformly from a combinatorial set in polynomial time.
+
+### ε-Uniform Sampling
+
+A sampler where:
+
+\[
+\left| \Pr(\omega \in S) - \frac{|S|}{|\Omega|} \right| \leq \epsilon
+\]
+
+for every subset \(S \subseteq \Omega\).
+
+### Sampling Implies Counting
+
+A classic result by **Jerrum, Valiant, and Vazirani (1986)**:
+
+> If you can sample almost uniformly, you can approximately count.
+
+Humanity does occasionally earn its electricity bill.
+
+---
+
+## Tech Stack
+
+- Pure HTML
+- CSS
+- JavaScript
+- Canvas API for graph drawing
+
+No frameworks. No dependencies. No 900 MB node_modules shrine.
+
+---
+
+## How to Run
+
+Just open:
+
+```bash
+index.html

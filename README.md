@@ -48,25 +48,25 @@ Each independent set is found exactly.
 
 Builds a graph chain:
 
-\[
+$$
 G_0 \rightarrow G_1 \rightarrow \cdots \rightarrow G_m = G
-\]
+$$
 
 where one edge is added at each step.
 
 At each stage, estimate:
 
-\[
+$$
 r_i = \frac{|\Omega(G_i)|}{|\Omega(G_{i-1})|}
-\]
+$$
 
 using random sampling trials.
 
 Final estimate:
 
-\[
+$$
 |\Omega(G)| \approx 2^n \cdot \tilde r_1 \cdot \tilde r_2 \cdot \cdots \cdot \tilde r_m
-\]
+$$
 
 - Polynomial-time randomized approximation
 - Works for larger graphs
@@ -99,7 +99,7 @@ Civilization occasionally achieves something beautiful.
 
 **Fully Polynomial Randomized Approximation Scheme**
 
-Returns a \((1 \pm \epsilon)\)-approximation in polynomial time with high probability.
+Returns a $$\((1 \pm \epsilon)\)$$-approximation in polynomial time with high probability.
 
 ### FPAUS
 
@@ -111,11 +111,11 @@ Samples nearly uniformly from a combinatorial set in polynomial time.
 
 A sampler where:
 
-\[
+$$
 \left| \Pr(\omega \in S) - \frac{|S|}{|\Omega|} \right| \leq \epsilon
-\]
+$$
 
-for every subset \(S \subseteq \Omega\).
+for every subset $$\(S \subseteq \Omega\)$$.
 
 ### Sampling Implies Counting
 
